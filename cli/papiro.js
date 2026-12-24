@@ -7,6 +7,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const Papiro = require('../nucleo/formato.js');
 const PapiroTexto = require('../nucleo/texto.js');
+const pagina = require('./pagina.js');
 
 const RAIZ = path.join(__dirname, '..');
 const AJUDA = `Panthera Papiro
@@ -79,12 +80,16 @@ async function criar(pasta, saida) {
   const midias = new Map();
   for (const nome of listar(pasta, 'midia')) midias.set(nome, await abrirBlob(path.join(pasta, nome)));
 
+  const pdf = path.join(pasta, Papiro.PDF);
+  const paginas = fs.existsSync(pdf) ? { pdf: await abrirBlob(pdf), pontos: meta.pontos || [] } : undefined;
+
   const { problemas, sobrando } = PapiroTexto.revisar(capitulos, [...midias.keys()], meta.capa);
-  for (const nome of sobrando) console.warn(`Aviso: ${nome} não aparece em nenhum capítulo.`);
+  const nosPontos = new Set((paginas?.pontos || []).map((p) => p.midia));
+  for (const nome of sobrando) if (!nosPontos.has(nome)) console.warn(`Aviso: ${nome} não é usada na apostila.`);
   if (problemas.length) falhar(`Corrija antes de criar:\n  ${problemas.join('\n  ')}`);
 
   const destino = saida || `${path.resolve(pasta)}.papiro`;
-  const blob = await Papiro.montar({ meta, capitulos, midias }, ferramentas);
+  const blob = await Papiro.montar({ meta, capitulos, midias, paginas }, ferramentas);
   await gravar(blob, destino);
   console.log(`${destino}\nCapítulos: ${capitulos.length}. Mídias: ${midias.size}. Tamanho: ${mega(blob.size)}`);
 }
@@ -115,43 +120,26 @@ async function extrair(arquivo, pasta) {
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     await gravar(await apostila.midia(nome), destino);
   }
-  const { id, titulo, autoria, descricao, idioma, capa } = apostila.manifesto;
-  fs.writeFileSync(path.join(pasta, 'apostila.json'), `${JSON.stringify({ id, titulo, autoria, descricao, idioma, capa }, null, 2)}\n`);
+  const { id, titulo, autoria, descricao, idioma, capa, paginas } = apostila.manifesto;
+  fs.writeFileSync(path.join(pasta, 'apostila.json'), `${JSON.stringify({ id, titulo, autoria, descricao, idioma, capa, pontos: paginas?.pontos }, null, 2)}\n`);
   console.log(`${apostila.nomes.length} arquivos em ${pasta}`);
 }
 
 async function html(arquivo, saida) {
   const apostila = await abrir(arquivo);
   if (fs.statSync(arquivo).size > 300 * 1048576) falhar('A versão em HTML vai até 300 MB. Para apostila maior, distribua o .papiro.');
-  const ler = (n) => fs.readFileSync(path.join(RAIZ, n), 'utf8').replace(/\r\n/g, '\n');
-  const base64 = (n) => fs.readFileSync(path.join(RAIZ, n)).toString('base64');
-  const hash = (t) => `'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`;
-  const fonte = 'fontes/MrDeHaviland-Regular.woff2';
-  const estilo = ler('estilo.css').replace(fonte, `data:font/woff2;base64,${base64(fonte)}`);
-  const programas = ['nucleo/formato.js', 'nucleo/texto.js', 'leitor/leitor.js', 'leitor/inicio.js'].map(ler);
-  if (programas.some((p) => /<\/script/i.test(p))) falhar('O código do leitor não pode conter a marca de fim de script.');
-  // Só roda o código deste leitor, pelo hash. A página não consegue abrir conexão nenhuma.
-  const politica = `default-src 'none'; script-src ${programas.map(hash).join(' ')}; style-src ${hash(estilo)}; font-src data:; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'`;
   const m = apostila.manifesto;
-  const pagina = ler('index.html')
-    .replace(/(Content-Security-Policy" content=")[^"]*/, (_, a) => a + politica)
-    .replace(/(name="description" content=")[^"]*/, (_, a) => a + PapiroTexto.esc(m.descricao))
-    .replace(/<title>[^<]*/, () => `<title>${PapiroTexto.esc(m.titulo)}`)
-    .replace(/<link rel="manifest"[^>]*>\n/, '')
-    .replace('img/icone.svg', () => `data:image/svg+xml;base64,${base64('img/icone.svg')}`)
-    .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${estilo}</style>`)
-    .replace(/<script src[\s\S]*<\/script>/, () =>
-      `<script type="application/octet-stream" id="apostila-embutida">${fs.readFileSync(arquivo).toString('base64')}</script>\n${programas.map((p) => `<script>${p}</script>`).join('\n')}`);
+  const texto = pagina({ titulo: m.titulo, descricao: m.descricao, comPdf: Boolean(m.paginas), conteudo: fs.readFileSync(arquivo).toString('base64') });
   const destino = saida || `${arquivo}.html`;
-  await gravar(new Blob([pagina]), destino);
-  console.log(`${destino}\n${mega(Buffer.byteLength(pagina))}`);
+  await gravar(new Blob([texto]), destino);
+  console.log(`${destino}\n${mega(Buffer.byteLength(texto))}`);
 }
 
 function servir(porta = '8130') {
   const http = require('node:http');
   const tipos = { ...Object.fromEntries(['html', 'css', 'js'].map((e) => [`.${e}`, `text/${e === 'js' ? 'javascript' : e}; charset=utf-8`])), '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.papiro': Papiro.MIME };
   // Só o que o leitor usa, e só para este computador.
-  const permitido = /^\/(index\.html|estilo\.css|sw\.js|manifesto\.webmanifest|(nucleo|leitor|img|fontes)\/[\w.-]+|exemplos\/[\w.-]+\.papiro)$/;
+  const permitido = /^\/(index\.html|estilo\.css|sw\.js|manifesto\.webmanifest|(nucleo|leitor|externo|img|fontes)\/[\w.-]+|exemplos\/[\w.-]+\.papiro)$/;
   http.createServer((req, res) => {
     const caminho = req.url.split('?')[0].replace(/^\/$/, '/index.html');
     const arquivo = path.join(RAIZ, caminho);

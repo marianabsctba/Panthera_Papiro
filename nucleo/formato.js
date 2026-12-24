@@ -4,10 +4,13 @@
   'use strict';
 
   const MIME = 'application/vnd.panthera.papiro+zip';
-  const VERSAO = 1;
+  // Versão 1: capítulos em Markdown. Versão 2: páginas de um PDF com pontos de áudio e vídeo.
+  const VERSAO = 2;
+  const PDF = 'documento.pdf';
   const MANIFESTO = 'papiro.json';
   const LIMITES = {
     entradas: 5000,
+    pontos: 2000,
     texto: 8 * 1024 * 1024,
     inflado: 512 * 1024 * 1024,
     total: 0xfffffffe,
@@ -212,11 +215,28 @@
 
   // meta: { id, titulo, autoria, descricao, idioma, capa }
   // capitulos: [{ arquivo: 'capitulos/01.md', texto }]   midias: Map('midia/x.mp4' -> Blob)
-  async function montar({ meta, capitulos, midias }, ferramentas = {}) {
+  // paginas (opcional, no lugar dos capítulos): { pdf: Blob, pontos: [{ pagina, x, y, midia, rotulo, largura }] }
+  // x e y vão de 0 a 1 e marcam o centro do botão na página. largura é a do vídeo aberto, em fração da página.
+  function limparPontos(pontos, tem) {
+    if (!Array.isArray(pontos) || pontos.length > LIMITES.pontos) falhar('Lista de pontos inválida.');
+    return pontos.map((p) => {
+      const fracao = (v) => typeof v === 'number' && v >= 0 && v <= 1;
+      if (!p || !Number.isInteger(p.pagina) || p.pagina < 1 || !fracao(p.x) || !fracao(p.y)) falhar('Ponto de mídia em lugar inválido.');
+      if (typeof p.midia !== 'string' || !tem(p.midia) || !['audio', 'video'].includes(classeDe(p.midia))) falhar(`Ponto sem áudio ou vídeo: ${p.midia}`);
+      const ponto = { pagina: p.pagina, x: p.x, y: p.y, midia: p.midia, rotulo: String(p.rotulo ?? '').slice(0, 200) };
+      if (classeDe(p.midia) === 'video') ponto.largura = fracao(p.largura) && p.largura >= 0.1 ? p.largura : 0.6;
+      return ponto;
+    });
+  }
+
+  async function montar({ meta, capitulos = [], midias, paginas }, ferramentas = {}) {
     const resumo = ferramentas.sha256 || sha256;
     if (!meta || !String(meta.titulo || '').trim()) falhar('A apostila precisa de um título.');
-    if (!capitulos.length) falhar('A apostila precisa de pelo menos um capítulo.');
+    if (!paginas && !capitulos.length) falhar('A apostila precisa de pelo menos um capítulo.');
     if (meta.capa && !midias.has(meta.capa)) falhar(`A capa ${meta.capa} não está na apostila.`);
+
+    if (paginas && capitulos.length) falhar('Uma apostila em páginas não leva capítulos.');
+    const pontos = paginas && limparPontos(paginas.pontos, (n) => midias.has(n));
 
     const arquivos = {};
     const entradas = [];
@@ -234,11 +254,12 @@
       if (blob.size > LIMITES.texto) falhar(`O capítulo ${c.arquivo} passa de 8 MB de texto.`);
       await incluir(c.arquivo, blob, true);
     }
+    if (paginas) await incluir(PDF, paginas.pdf, false);
     for (const [nome, blob] of midias) await incluir(nome, blob, /^text\/|svg|json/.test(tipoDe(nome)));
 
     const manifesto = {
       formato: 'papiro',
-      versao: VERSAO,
+      versao: paginas ? 2 : 1,
       id: meta.id || raiz.crypto.randomUUID(),
       titulo: String(meta.titulo).trim(),
       autoria: String(meta.autoria || '').trim(),
@@ -246,6 +267,7 @@
       idioma: meta.idioma || 'pt-BR',
       ...(meta.capa ? { capa: meta.capa } : {}),
       capitulos: capitulos.map((c, i) => ({ titulo: tituloDo(c.texto, `Capítulo ${i + 1}`), arquivo: c.arquivo })),
+      ...(paginas ? { paginas: { arquivo: PDF, pontos } } : {}),
       arquivos,
     };
     return escreverZip([
@@ -261,7 +283,7 @@
     if (!m || m.formato !== 'papiro' || !Number.isInteger(m.versao)) falhar('Manifesto inválido.');
     if (m.versao > VERSAO) falhar(`Esta apostila usa a versão ${m.versao} do formato. Atualize o leitor.`);
     if (![m.id, m.titulo, m.autoria, m.descricao, m.idioma].every(texto)) falhar('Manifesto incompleto.');
-    if (!Array.isArray(m.capitulos) || !m.capitulos.length || !m.arquivos || typeof m.arquivos !== 'object') falhar('Manifesto incompleto.');
+    if (!Array.isArray(m.capitulos) || !(m.capitulos.length || m.paginas) || !m.arquivos || typeof m.arquivos !== 'object') falhar('Manifesto incompleto.');
     const listados = new Set(Object.keys(m.arquivos));
     for (const nome of listados) {
       const a = m.arquivos[nome];
@@ -270,6 +292,10 @@
     }
     for (const nome of entradas.keys()) if (nome !== 'mimetype' && nome !== MANIFESTO && !listados.has(nome)) falhar(`Arquivo fora do manifesto: ${nome}`);
     for (const c of m.capitulos) if (!c || !texto(c.titulo) || !listados.has(c.arquivo)) falhar('Capítulo sem arquivo no manifesto.');
+    if (m.paginas !== undefined) {
+      if (m.versao < 2 || !m.paginas || m.paginas.arquivo !== PDF || !listados.has(PDF)) falhar('Páginas inválidas no manifesto.');
+      m.paginas.pontos = limparPontos(m.paginas.pontos, (n) => listados.has(n));
+    }
     if (m.capa !== undefined && !listados.has(m.capa)) falhar('A capa indicada não existe.');
   }
 
@@ -302,6 +328,6 @@
     };
   }
 
-  raiz.Papiro = { MIME, VERSAO, MANIFESTO, ErroPapiro, tipoDe, classeDe, nomeSeguro, nomeLimpo, tituloDo, montar, abrir, escreverZip, lerZip };
+  raiz.Papiro = { MIME, VERSAO, MANIFESTO, PDF, ErroPapiro, tipoDe, classeDe, nomeSeguro, nomeLimpo, tituloDo, montar, abrir, escreverZip, lerZip };
   if (typeof module !== 'undefined') module.exports = raiz.Papiro;
 })(globalThis);

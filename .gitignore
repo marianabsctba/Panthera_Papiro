@@ -1,2 +1,4 @@
 node_modules/
 *.papiro.html
+aplicativo/leitor.html
+*.exe

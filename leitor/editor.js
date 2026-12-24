@@ -17,11 +17,12 @@
     const m = apostila.manifesto;
     const nomesDeCapitulo = new Set(m.capitulos.map((c) => c.arquivo));
     const midias = new Map();
-    for (const nome of apostila.nomes) if (!nomesDeCapitulo.has(nome)) midias.set(nome, await apostila.midia(nome));
+    for (const nome of apostila.nomes) if (!nomesDeCapitulo.has(nome) && nome !== Papiro.PDF) midias.set(nome, await apostila.midia(nome));
     return {
       meta: { id: m.id, titulo: m.titulo, autoria: m.autoria, descricao: m.descricao, idioma: m.idioma, capa: m.capa },
       capitulos: await Promise.all(m.capitulos.map(async (c) => ({ arquivo: c.arquivo, texto: await apostila.texto(c.arquivo) }))),
       midias,
+      ...(m.paginas ? { paginas: { pdf: await apostila.midia(Papiro.PDF), pontos: structuredClone(m.paginas.pontos) } } : {}),
     };
   }
 

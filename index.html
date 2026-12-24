@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0b">
 <meta name="description" content="Apostila com vídeo, áudio, imagem e quiz em um arquivo só. Abra, leia e crie arquivos .papiro no navegador.">
@@ -19,11 +19,14 @@
 <div id="aviso" role="alert" hidden></div>
 <main id="tela"></main>
 <footer class="rodape"><div class="assinatura">Powered by<b>Mariana BS</b></div></footer>
-<input id="arquivo" type="file" accept=".papiro" hidden>
+<input id="arquivo" type="file" accept=".papiro,.pdf" hidden>
 <script src="nucleo/formato.js"></script>
 <script src="nucleo/texto.js"></script>
+<script src="externo/pdf.js"></script>
 <script src="leitor/leitor.js"></script>
+<script src="leitor/paginas.js"></script>
 <script src="leitor/editor.js"></script>
+<script src="leitor/editor-pdf.js"></script>
 <script src="leitor/inicio.js"></script>
 </body>
 </html>

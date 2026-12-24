@@ -138,6 +138,7 @@
 
   function mostrarApostila(tela, apostila) {
     const { manifesto } = apostila;
+    if (manifesto.paginas) return raiz.PapiroPaginas.mostrarPaginas(tela, apostila);
     const total = manifesto.capitulos.length;
     const mostrador = criarMostrador(apostila);
     const capa = criarMostrador(apostila);
@@ -211,5 +212,5 @@
     return () => { mostrador.soltar(); capa.soltar(); };
   }
 
-  raiz.PapiroLeitor = { el, tamanho, criarMostrador, mostrarApostila };
+  raiz.PapiroLeitor = { el, tamanho, progresso, criarMostrador, mostrarApostila };
 })(globalThis);

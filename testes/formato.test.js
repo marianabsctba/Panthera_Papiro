@@ -77,6 +77,22 @@ test('nomes', () => {
   assert.equal(Papiro.nomeLimpo('con.txt'), 'a-con.txt');
 });
 
+test('páginas: guarda o PDF e os pontos, e recusa ponto inválido', async () => {
+  const pdf = new Blob(['%PDF-1.7 teste']);
+  const midias = new Map([['midia/a.mp3', new Blob(['a'])], ['midia/v.mp4', new Blob(['v'])], ['midia/f.png', new Blob(['f'])]]);
+  const montar = (pontos) => Papiro.montar({ meta: { id: 'x', titulo: 'T' }, midias, paginas: { pdf, pontos } });
+  const bom = { pagina: 1, x: 0.5, y: 0.25, midia: 'midia/a.mp3', rotulo: 'Som' };
+  const a = await Papiro.abrir(await montar([bom, { pagina: 2, x: 0, y: 1, midia: 'midia/v.mp4', largura: 9 }]));
+  assert.equal(a.manifesto.versao, 2);
+  assert.deepEqual(a.manifesto.paginas.pontos, [bom, { pagina: 2, x: 0, y: 1, midia: 'midia/v.mp4', rotulo: '', largura: 0.6 }]);
+  assert.equal(await (await a.midia(Papiro.PDF)).text(), '%PDF-1.7 teste');
+  for (const ruim of [{ pagina: 0 }, { pagina: 1.5 }, { x: -0.1 }, { y: 2 }, { x: NaN }, { x: '0' }, { midia: 'midia/f.png' }, { midia: 'midia/nada.mp3' }]) {
+    await assert.rejects(montar([{ ...bom, ...ruim }]), Papiro.ErroPapiro, JSON.stringify(ruim));
+  }
+  await assert.rejects(Papiro.montar({ ...base(), paginas: { pdf, pontos: [] } }), /não leva capítulos/);
+  assert.equal((await Papiro.abrir(await Papiro.montar(base()))).manifesto.versao, 1, 'apostila sem PDF continua abrindo em leitor antigo');
+});
+
 test('exige título, capítulo e capa existente', async () => {
   await assert.rejects(Papiro.montar(base({ meta: {} })), /título/);
   await assert.rejects(Papiro.montar(base({ capitulos: [] })), /capítulo/);

@@ -5,3 +5,5 @@
 *.wav binary
 *.mp3 binary
 *.m4a binary
+*.ico binary
+externo/pdf.js -text linguist-vendored
