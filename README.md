@@ -4,13 +4,14 @@ Apostila com vídeo, áudio, imagem, legenda e quiz **dentro de um arquivo só**
 
 **Powered by Mariana BS**
 
+**No ar:** https://marianabsctba.github.io/Panthera_Papiro/
+
 ## Como abrir um .papiro
 
-1. Baixe este repositório (**Code > Download ZIP**) e extraia.
-2. Abra o `index.html` com dois cliques.
-3. Arraste o arquivo `.papiro` para a página.
+1. Abra https://marianabsctba.github.io/Panthera_Papiro/
+2. Arraste o arquivo `.papiro` para a página, ou clique em **Ver um exemplo**.
 
-Para experimentar, use `exemplos/como-o-computador-ouve-e-ve.papiro`.
+Prefere não usar o site? Baixe este repositório (**Code > Download ZIP**), extraia e abra o `index.html` com dois cliques.
 
 **Quem vai receber não tem o leitor?** Gere uma página única, com o leitor e a mídia dentro, que abre com dois cliques no navegador:
 
@@ -18,7 +19,7 @@ Para experimentar, use `exemplos/como-o-computador-ouve-e-ve.papiro`.
 node cli/papiro.js html aula.papiro
 ```
 
-**Dois cliques direto no .papiro:** servido por um site (HTTPS ou `localhost`), o leitor pode ser instalado como aplicativo no Chrome ou no Edge do computador. Instalado, ele se registra para abrir arquivos `.papiro`.
+**Dois cliques direto no .papiro:** o leitor do site pode ser instalado como aplicativo no Chrome ou no Edge do computador. Instalado, ele se registra para abrir arquivos `.papiro`.
 
 ## Como criar uma apostila
 
