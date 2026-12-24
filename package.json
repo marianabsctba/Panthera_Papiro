@@ -1,0 +1,14 @@
+{
+  "name": "panthera-papiro",
+  "version": "1.0.0",
+  "description": "Apostila com vídeo, áudio, imagem e quiz em um arquivo só: formato .papiro, leitor, editor e linha de comando",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "bin": { "papiro": "cli/papiro.js" },
+  "scripts": {
+    "teste": "node --test \"testes/*.test.js\"",
+    "exemplo": "node cli/papiro.js criar exemplos/como-o-computador-ouve-e-ve",
+    "servir": "node cli/papiro.js servir"
+  }
+}

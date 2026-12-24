@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.papiro binary
+*.woff2 binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary
+*.m4a binary

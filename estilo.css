@@ -1,0 +1,153 @@
+@font-face { font-family: "Mr De Haviland"; src: url("fontes/MrDeHaviland-Regular.woff2") format("woff2"); font-display: swap; }
+
+/* Preto e rosa metálico do Panthera Roar. */
+:root {
+  --metal: linear-gradient(100deg, #ff8fd2 0%, #ffe3f4 38%, #ff6cc6 62%, #ffc4e8 100%);
+  --furta-cor: linear-gradient(90deg, #ff1fa8, #c04bff 25%, #5fd6ff 45%, #ffd36e 62%, #ff6cc6 80%, #ff1fa8);
+  --fundo: #0a0a0b;
+  --painel: #141416;
+  --painel-2: #1b1b1e;
+  --linha: #2a2a2e;
+  --texto: #f4f4f5;
+  --apagado: #a3a3ac;
+  --rosa: #ff1fa8;
+  --rosa-claro: #ff8fd2;
+  --rosa-fundo: #2a0a1d;
+  --ok: #6ee39a;
+  --alerta: #ffd36e;
+  --perigo: #ff7a73;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+  accent-color: var(--rosa);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--sans); }
+body { min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+body::before { content: ""; height: 3px; background: var(--furta-cor); }
+body.arrastando { outline: 3px dashed var(--rosa); outline-offset: -12px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--rosa-claro); outline-offset: 2px; }
+#tela { flex: 1; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 14px; font-size: 14px; }
+button:hover:not(:disabled) { border-color: var(--rosa-claro); }
+button:disabled { cursor: default; }
+button.principal { background: var(--metal); border-color: transparent; color: #2a0a1d; font-weight: 700; }
+input[type="text"], textarea { width: 100%; background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 12px; }
+.grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 24px; border-bottom: 1px solid var(--linha); }
+.topo nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.topo .marca { background: none; border: 0; padding: 4px 0; font-weight: 900; letter-spacing: .28em; font-size: 13px; color: var(--rosa); }
+#aviso { margin: 16px 24px 0; padding: 12px 16px; border-radius: 8px; background: var(--painel-2); border: 1px solid var(--perigo); }
+#aviso.bom { border-color: var(--ok); }
+.rodape { padding: 32px 24px 28px; text-align: center; }
+.assinatura { color: var(--apagado); font-size: 12px; }
+.assinatura b { display: block; color: var(--rosa-claro); font-family: "Mr De Haviland", cursive; font-size: 38px; font-weight: 400; line-height: 1.1; }
+
+.inicio { max-width: 860px; margin: 0 auto; padding: 8vh 24px 24px; }
+.inicio h1 { margin: 0; font-size: clamp(52px, 11vw, 112px); line-height: .95; font-weight: 900; letter-spacing: -.045em; }
+.inicio em { font-style: normal; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chamada { max-width: 34em; margin: 28px 0 32px; font-size: 19px; color: var(--apagado); }
+.soltar { display: block; width: 100%; margin-bottom: 16px; padding: 40px 24px; text-align: left; border: 1px solid var(--rosa); border-radius: 14px; background: var(--rosa-fundo); }
+.soltar strong { display: block; font-size: 24px; }
+.soltar span { color: var(--rosa-claro); font-size: 15px; }
+
+.leitura { display: grid; grid-template-columns: 290px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+.sumario { padding: 28px 24px; border-right: 1px solid var(--linha); }
+.sumario summary { cursor: pointer; font-size: 13px; color: var(--apagado); }
+.sumario h2 { margin: 16px 0 4px; font-size: 20px; line-height: 1.25; }
+.capa { display: block; width: 100%; margin-top: 16px; border-radius: 10px; }
+.autoria { margin: 0; font-size: 14px; color: var(--apagado); }
+.andamento { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-size: 13px; color: var(--apagado); white-space: nowrap; }
+progress { flex: 1; min-width: 0; height: 6px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--linha); }
+progress::-webkit-progress-bar { background: var(--linha); }
+progress::-webkit-progress-value { background: var(--metal); }
+progress::-moz-progress-bar { background: var(--rosa-claro); }
+.indice { list-style: none; margin: 0; padding: 0; }
+.indice button { display: block; width: 100%; text-align: left; background: none; border-color: transparent; padding: 8px 10px; font-size: 15px; line-height: 1.35; }
+.indice button[aria-current] { background: var(--rosa-fundo); color: var(--rosa-claro); font-weight: 600; }
+.indice .lido button::after { content: " ✓"; color: var(--ok); }
+.selo { margin: 20px 0 0; font-size: 12.5px; color: var(--apagado); overflow-wrap: anywhere; }
+.selo.ruim { color: var(--perigo); font-weight: 600; }
+.coluna { padding: 36px clamp(20px, 5vw, 64px); min-width: 0; }
+.pe { display: flex; justify-content: space-between; gap: 12px; max-width: 720px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--linha); }
+
+.conteudo { max-width: 720px; font-size: 17.5px; line-height: 1.7; overflow-wrap: break-word; outline: none; }
+.conteudo > :first-child { margin-top: 0; }
+.conteudo h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 24px; font-weight: 850; }
+.conteudo h2 { font-size: 26px; line-height: 1.25; letter-spacing: -.015em; margin: 48px 0 12px; }
+.conteudo h3 { font-size: 20px; margin: 32px 0 8px; }
+.conteudo p, .conteudo ul, .conteudo ol { margin: 0 0 18px; }
+.conteudo a { color: var(--rosa-claro); text-underline-offset: 3px; }
+.conteudo a[data-tempo] { font-variant-numeric: tabular-nums; }
+.conteudo code { font-family: var(--mono); font-size: .88em; background: var(--painel-2); padding: 2px 6px; border-radius: 5px; }
+.conteudo pre { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 16px; overflow-x: auto; line-height: 1.5; }
+.conteudo pre code { background: none; padding: 0; }
+.conteudo blockquote { margin: 0 0 18px; padding-left: 20px; border-left: 2px solid var(--linha); color: var(--apagado); }
+.conteudo hr { border: 0; border-top: 1px solid var(--linha); margin: 36px 0; }
+.tabela { overflow-x: auto; margin-bottom: 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+th { color: var(--rosa-claro); }
+
+figure.midia { margin: 28px 0; }
+.midia img, .midia video { display: block; max-width: 100%; border-radius: 10px; }
+.midia video { width: 100%; background: #000; }
+.midia audio { display: block; width: 100%; }
+figcaption { margin-top: 8px; font-size: 14px; color: var(--apagado); }
+.fala { min-height: 1.7em; margin: 8px 0 0 !important; color: var(--rosa-claro); }
+.falta { color: var(--perigo); font-size: 15px; }
+.cartao-anexo { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: 10px; background: var(--painel); text-decoration: none; }
+.cartao-anexo span { white-space: nowrap; font-size: 14px; }
+
+.aviso { margin: 24px 0; padding: 16px 20px; border-radius: 10px; background: var(--painel); }
+.aviso > :last-child { margin-bottom: 0; }
+.conteudo .aviso-titulo { margin-bottom: 4px; font-weight: 700; color: var(--rosa-claro); }
+.aviso.atencao .aviso-titulo { color: var(--alerta); }
+
+.quiz { margin: 32px 0; padding: 22px; border: 1px solid var(--rosa); border-radius: 14px; background: var(--rosa-fundo); }
+.quiz-pergunta { font-weight: 700; }
+.quiz-opcoes { display: grid; gap: 8px; }
+.quiz-opcoes button { text-align: left; padding: 11px 14px; font-size: 16px; }
+.quiz-opcoes .certa { border-color: var(--ok); color: var(--ok); }
+.quiz-opcoes .certa::after { content: " ✓"; }
+.quiz-opcoes .errada { border-color: var(--perigo); color: var(--perigo); }
+.quiz-opcoes .errada::after { content: " ✗"; }
+.quiz-resposta { margin-top: 14px; font-size: 16px; }
+
+.editor { display: grid; grid-template-columns: 270px minmax(0, 1fr) minmax(0, 1fr); height: calc(100vh - 66px); min-height: 520px; }
+.editor > * { overflow-y: auto; padding: 20px; min-width: 0; }
+.lateral, .escrita { border-right: 1px solid var(--linha); }
+.lateral label { display: block; margin-bottom: 12px; font-size: 13px; color: var(--apagado); }
+.lateral label input { color: var(--texto); font-size: 15px; }
+.lateral h2 { margin: 24px 0 8px; font-size: 15px; }
+.lateral .grupo { margin-top: 8px; }
+.lateral .grupo button, .midias button { padding: 4px 10px; font-size: 13px; }
+.escrita { display: flex; flex-direction: column; gap: 12px; }
+.escrita textarea { flex: 1; min-height: 300px; resize: none; font-family: var(--mono); font-size: 14.5px; line-height: 1.6; }
+.previa { max-width: none; font-size: 16px; }
+.midias { list-style: none; margin: 0; padding: 0; }
+.midias li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.midias span { flex: 1; font-size: 12px; color: var(--apagado); }
+.midias .nome { flex-basis: 100%; padding: 0; border: 0; background: none; text-align: left; color: var(--rosa-claro); overflow-wrap: anywhere; }
+.midias [aria-pressed="true"] { border-color: var(--rosa); color: var(--rosa-claro); }
+.problemas { padding-left: 18px; font-size: 13px; color: var(--alerta); overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .leitura, .editor { display: block; height: auto; }
+  .sumario { padding: 16px 20px; border-right: 0; border-bottom: 1px solid var(--linha); }
+  .capa { max-width: 260px; }
+  .lateral, .escrita { border-right: 0; border-bottom: 1px solid var(--linha); }
+  .escrita textarea { flex: none; height: 50vh; }
+  .topo { padding: 12px 20px; }
+}
+
+@media print {
+  :root { --fundo: #fff; --painel: #f6f6f6; --painel-2: #f0f0f0; --linha: #ccc; --texto: #111; --apagado: #555; --rosa-claro: #a81a78; --rosa-fundo: #fff; color-scheme: light; }
+  .topo, .sumario, .pe, #aviso, video, audio { display: none !important; }
+  .leitura { display: block; }
+}
